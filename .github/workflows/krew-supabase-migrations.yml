@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: krew-supabase-migrations-\${{ github.event.pull_request.number || github.ref }}
+  group: krew-supabase-migrations-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
