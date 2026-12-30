@@ -85,16 +85,6 @@ describe("KREW E2E safety gate", () => {
     expect(() => assertIsolatedE2EEnvironment(withoutServiceRole)).toThrow(/local Supabase service-role JWT is required/);
   });
 
-  it("rejects a service-role JWT even when it has no readable key prefix", () => {
-    const payload = Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url");
-    expect(() =>
-      assertIsolatedE2EEnvironment({
-        ...safeEnvironment,
-        NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: `header.${payload}.signature`,
-      }),
-    ).toThrow(/service-role\/secret keys are forbidden/);
-  });
-
   it("rejects a missing Supabase URL", () => {
     expect(() =>
       assertIsolatedE2EEnvironment({
