@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assertIsolatedE2EEnvironment } from "../../../tests/e2e/e2e-safety";
 
+const localAnonPayload = Buffer.from(JSON.stringify({ role: "anon" })).toString("base64url");
 const localServiceRolePayload = Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url");
 
 const safeEnvironment = {
@@ -9,7 +10,7 @@ const safeEnvironment = {
   KREW_E2E_API_MODE: "safe",
   KREW_E2E_BASE_URL: "http://127.0.0.1:3000",
   NEXT_PUBLIC_krewproject_SUPABASE_URL: "http://127.0.0.1:54321",
-  NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: "local-anon-key",
+  NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: `header.${localAnonPayload}.signature`,
 };
 
 describe("KREW E2E safety gate", () => {
@@ -68,6 +69,15 @@ describe("KREW E2E safety gate", () => {
         NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: "sb_secret_do_not_use",
       }),
     ).toThrow(/service-role\/secret keys are forbidden/);
+  });
+
+  it("rejects a privileged JWT used as the browser publishable key", () => {
+    expect(() =>
+      assertIsolatedE2EEnvironment({
+        ...safeEnvironment,
+        NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: `header.${localServiceRolePayload}.signature`,
+      }),
+    ).toThrow(/browser Supabase JWT must have role=anon/);
   });
 
   it("requires a local service-role key for server-only operations", () => {
