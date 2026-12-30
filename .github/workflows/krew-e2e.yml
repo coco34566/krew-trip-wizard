@@ -50,35 +50,8 @@ jobs:
       - name: Create isolated QA identities and export local-only configuration
         run: node scripts/e2e/bootstrap-local-auth.mjs
 
-      - name: Verify the safety gate rejects Production
-        run: |
-          node --input-type=module <<'NODE'
-          import { createRequire } from "node:module";
-          import { transform } from "esbuild";
-          import { readFile } from "node:fs/promises";
-          const source = await readFile("tests/e2e/e2e-safety.ts", "utf8");
-          const compiled = await transform(source, { loader: "ts", format: "esm" });
-          const moduleUrl = "data:text/javascript;base64," + Buffer.from(compiled.code).toString("base64");
-          const { assertIsolatedE2EEnvironment } = await import(moduleUrl);
-          const base = {
-            KREW_E2E_ISOLATED_BACKEND: "true",
-            KREW_E2E_API_MODE: "safe",
-            KREW_E2E_BASE_URL: "http://127.0.0.1:3000",
-            NEXT_PUBLIC_krewproject_SUPABASE_URL: "http://127.0.0.1:54321",
-            NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: "local-anon",
-          };
-          let blocked = false;
-          try {
-            assertIsolatedE2EEnvironment({
-              ...base,
-              NEXT_PUBLIC_krewproject_SUPABASE_URL: "https://mhhjljmtkxkbicegjdkw.supabase.co",
-            });
-          } catch (error) {
-            blocked = String(error).includes("local HTTP endpoint");
-          }
-          if (!blocked) throw new Error("Safety gate failed to reject the Production Supabase URL.");
-          console.log("Production Supabase URL was rejected before test execution.");
-          NODE
+      - name: Test fail-closed safety gate
+        run: npx vitest run src/lib/__tests__/e2e-safety.test.ts
 
       - name: Run isolated browser smoke (mobile Safari)
         timeout-minutes: 18
