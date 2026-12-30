@@ -1,7 +1,7 @@
 import { assertIsolatedE2EEnvironment } from "./e2e-safety";
-import { runE2EStartupCleanup } from "./e2e-trip-cleanup";
 
 export default async function globalSetup() {
+  // The Supabase stack is fresh for every manual workflow run. No startup cleanup
+  // or QA login is needed before the browser journey begins.
   assertIsolatedE2EEnvironment();
-  await runE2EStartupCleanup();
 }
