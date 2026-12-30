@@ -46,17 +46,17 @@ ALTER POLICY "prefs write owner" ON public.trip_preferences
   USING (public.is_trip_owner(trip_id, (SELECT auth.uid())))
   WITH CHECK (public.is_trip_owner(trip_id, (SELECT auth.uid())));
 
-ALTER POLICY "star_prefs insert members" ON public.trip_star_preferences
+ALTER POLICY "star_prefs insert authorized" ON public.trip_star_preferences
   WITH CHECK (
     public.can_access_trip_star_preferences(trip_id, (SELECT auth.uid()))
   );
 
-ALTER POLICY "star_prefs select members" ON public.trip_star_preferences
+ALTER POLICY "star_prefs select authorized" ON public.trip_star_preferences
   USING (
     public.can_access_trip_star_preferences(trip_id, (SELECT auth.uid()))
   );
 
-ALTER POLICY "star_prefs update members" ON public.trip_star_preferences
+ALTER POLICY "star_prefs update authorized" ON public.trip_star_preferences
   USING (
     public.can_access_trip_star_preferences(trip_id, (SELECT auth.uid()))
   )
