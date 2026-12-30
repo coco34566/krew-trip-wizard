@@ -35,11 +35,8 @@ jobs:
           supabase --version
           echo "This job starts an ephemeral local Supabase stack. No remote project is linked or modified."
 
-      - name: Start isolated local Supabase
+      - name: Start isolated local Supabase and replay migrations
         run: supabase start
-
-      - name: Replay all timestamped migrations on a fresh local database
-        run: supabase db reset --local --no-seed
 
       - name: Stop local Supabase
         if: always()
