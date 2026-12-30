@@ -189,17 +189,38 @@ TO service_role;
 GRANT EXECUTE ON FUNCTION public.release_generation_rate_limit_server(uuid, uuid, text)
 TO service_role;
 
+create or replace function public.can_access_trip_star_preferences(_trip_id uuid, _user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select _user_id is not null
+    and _user_id = auth.uid()
+    and exists (
+      select 1
+      from public.trips t
+      where t.id = _trip_id
+        and (
+          t.owner_id = _user_id
+          or t.co_organizer_id = _user_id
+          or (
+            coalesce((t.group_logistics ->> 'star_mode'), 'secret') <> 'secret'
+            and public.is_trip_member(_trip_id, _user_id)
+          )
+        )
+    );
+$$;
+
 REVOKE EXECUTE ON FUNCTION public.can_access_trip_star_preferences(uuid, uuid)
 FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.can_access_trip_star_preferences(uuid, uuid)
 TO authenticated, service_role;
 
-REVOKE EXECUTE ON FUNCTION public.delete_my_account()
-FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.delete_my_account()
-TO authenticated;
+-- delete_my_account is created and granted in the later 20260829193000 migration.
+-- Photo-like permissions are handled by 20260824092445_secure_photo_likes_per_user.sql.
 
-REVOKE EXECUTE ON FUNCTION public.increment_trip_photo_likes(uuid)
-FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.increment_trip_photo_likes(uuid)
-TO authenticated;
+-- Preserve the legacy RPC definitions long enough for the following migration
+-- to revoke client execution. These definitions are present in production but
+-- were originally introduced by a remote-only migration missing from this repo.
