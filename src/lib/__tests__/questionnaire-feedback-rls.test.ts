@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 
 describe("questionnaire feedback RLS", () => {
   const sql = readFileSync(
-    "supabase/migrations/20260920154500_restrict_questionnaire_feedback_reads.sql",
+    "supabase/migrations/20261230100945_restrict_questionnaire_feedback_reads.sql",
     "utf8",
   );
   const rollback = readFileSync(
-    "supabase/rollbacks/20260920154500_restore_questionnaire_reads.sql",
+    "supabase/rollbacks/20261230100945_restore_questionnaire_reads.sql",
     "utf8",
   );
   const starPreferencesSource = readFileSync("src/lib/star-preferences.functions.ts", "utf8");
