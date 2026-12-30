@@ -40,3 +40,8 @@ test("reads Vercel documented previous deployment SHA", () => {
 test("an empty diff contains no application changes", () => {
   assert.equal(shouldSkipBuild([]), true);
 });
+
+test("skips package.json changes limited to test/lint scripts but preserves runtime script changes", () => {
+  assert.equal(shouldSkipBuild(["package.json"], { packageJsonRuntimeChanged: false }), true);
+  assert.equal(shouldSkipBuild(["package.json"], { packageJsonRuntimeChanged: true }), false);
+});
