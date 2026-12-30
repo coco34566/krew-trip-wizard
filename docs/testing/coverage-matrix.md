@@ -72,7 +72,7 @@ Mettre à jour cette matrice au fur et à mesure des tests réellement ajoutés 
 - L'ancien workflow full journeys qui acceptait une URL distante et le mode fournisseurs réels est désactivé jusqu'à la disponibilité de fixtures déterministes.
 - Le smoke isolé couvre désormais deux parcours navigateur : connexion QA, création d'un voyage, invitation, rechargement et persistance ; puis connexion d'un second compte QA, ouverture de l'invitation, adhésion au voyage et accès au début du questionnaire participant. Il n'a pas encore été exécuté manuellement.
 - Les parcours participant/coorganisateur/Star, les votes, les transports, les hébergements, la génération du planning, les scénarios d'erreur et l'audit qualitatif ne sont pas encore implémentés dans la suite isolée.
-- Les tests du garde-fou sont ajoutés à Vitest ; la validation CI de cette PR est en cours au moment de la mise à jour.
+- Les tests du garde-fou sont ajoutés à Vitest. Sur le SHA `3b8be468bc8808ee35e76dad36c4eb097f6679c6`, TypeScript, `noUnusedLocals`, Knip, contrat ignore-build, Vitest et build ont réussi ; la suite RLS locale a réussi avec 19 assertions PostgreSQL.
 - Le workflow manuel n'a pas encore été exécuté. Il n'est disponible dans l'interface Actions qu'après intégration du fichier de workflow dans la branche par défaut ; aucune campagne distante ou fournisseur réel n'a été lancée.
 
 Ne pas marquer les domaines du tableau comme E2E couverts sur la seule base de ce smoke. La couverture complète reste non certifiée.
