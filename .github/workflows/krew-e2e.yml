@@ -53,7 +53,7 @@ jobs:
           echo "Ephemeral local Supabase started; startup credentials were kept out of the workflow log."
 
       - name: Create isolated QA identities and export local-only configuration
-        run: node scripts/e2e/bootstrap-local-auth.mjs
+        run: npm run test:e2e:bootstrap
 
       - name: Test fail-closed safety gate
         run: npx vitest run src/lib/__tests__/e2e-safety.test.ts
