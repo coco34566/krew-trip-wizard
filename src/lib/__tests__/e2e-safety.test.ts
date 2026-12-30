@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { assertIsolatedE2EEnvironment } from "../../../tests/e2e/e2e-safety";
 
+const localServiceRolePayload = Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url");
+
 const safeEnvironment = {
+  KREW_E2E_LOCAL_SERVICE_ROLE_KEY: `header.${localServiceRolePayload}.signature`,
   KREW_E2E_ISOLATED_BACKEND: "true",
   KREW_E2E_API_MODE: "safe",
   KREW_E2E_BASE_URL: "http://127.0.0.1:3000",
@@ -65,6 +68,11 @@ describe("KREW E2E safety gate", () => {
         NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: "sb_secret_do_not_use",
       }),
     ).toThrow(/service-role\/secret keys are forbidden/);
+  });
+
+  it("requires a local service-role key for server-only operations", () => {
+    const { KREW_E2E_LOCAL_SERVICE_ROLE_KEY: _omittedKey, ...withoutServiceRole } = safeEnvironment;
+    expect(() => assertIsolatedE2EEnvironment(withoutServiceRole)).toThrow(/local Supabase service-role JWT is required/);
   });
 
   it("rejects a service-role JWT even when it has no readable key prefix", () => {
