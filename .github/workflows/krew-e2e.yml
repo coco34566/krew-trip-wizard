@@ -45,8 +45,12 @@ jobs:
       - name: Start an ephemeral local Supabase stack and apply migrations
         timeout-minutes: 15
         run: |
-          supabase start
-          supabase status
+          if ! supabase start > /tmp/krew-supabase-start.log 2>&1; then
+            echo "::error::Local Supabase failed to start. Raw startup output is suppressed to avoid leaking ephemeral credentials."
+            grep -v -Ei 'key|secret|token|password|postgresql://' /tmp/krew-supabase-start.log | tail -60 || true
+            exit 1
+          fi
+          echo "Ephemeral local Supabase started; startup credentials were kept out of the workflow log."
 
       - name: Create isolated QA identities and export local-only configuration
         run: node scripts/e2e/bootstrap-local-auth.mjs
