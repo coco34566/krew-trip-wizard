@@ -1,4 +1,5 @@
 import { chmod, readFile, writeFile } from "node:fs/promises";
+import { assertIsolatedE2EEnvironment } from "./e2e-safety";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Page, type Request } from "@playwright/test";
@@ -212,6 +213,7 @@ async function deleteMatchingTrips(session: SupabaseRestSession, predicate: (tri
 }
 
 export async function runE2EStartupCleanup() {
+  assertIsolatedE2EEnvironment();
   ensureE2ERunToken();
 
   try {
@@ -242,6 +244,7 @@ export async function runE2EStartupCleanup() {
 }
 
 export async function runE2ETeardownCleanup() {
+  assertIsolatedE2EEnvironment();
   try {
     const session = await readCachedRestSession();
     if (!session) {
