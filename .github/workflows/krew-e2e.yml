@@ -169,8 +169,8 @@ jobs:
           appendFileSync(process.env.GITHUB_ENV, `KREW_E2E_DEPLOYMENT_SHA=${current.deploymentSha}\n`);
           console.log(`Current app tree ${targetCommit.commit.tree.sha}: ${current.url} (deployment ${current.deploymentSha})`);
 
-          # Comparative before/after screenshots are optional. Do not block the
-          # functional smoke suite while searching for an older preview deployment.
+          // Comparative before/after screenshots are optional. Do not block the
+          // functional smoke suite while searching for an older preview deployment.
           console.log("Skipping optional previous-preview lookup; current preview is ready.");
           NODE
 
