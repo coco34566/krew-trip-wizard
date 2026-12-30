@@ -4,8 +4,6 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
-  push:
-    branches: [fix/krew-audit-followthrough]
   workflow_dispatch:
   schedule:
     - cron: "15 3 * * *"
