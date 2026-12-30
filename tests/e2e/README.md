@@ -34,7 +34,7 @@ It:
 6. uploads Playwright reports, screenshots, videos and traces;
 7. stops the ephemeral Supabase stack.
 
-No remote Supabase project, Vercel Preview, external travel API, Gemini or Tavily is used by this workflow. The service-role key is used only by the bootstrap script to create users in the verified local endpoint; it is never exported to the browser or test process.
+No remote Supabase project, Vercel Preview, external travel API, Gemini or Tavily is used by this workflow. The service-role key is used only for user provisioning against the verified local endpoint and by the local app server for its existing server-only admin operations. Playwright config strips the key and QA credentials from test-worker environment, then passes the service-role key only to the local app server process. It is never exposed to browser JavaScript.
 
 ## Cleanup guarantees
 
