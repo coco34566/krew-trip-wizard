@@ -30,7 +30,7 @@ It:
 2. creates two confirmed QA identities in that ephemeral stack using its local service-role key;
 3. exports only the local API URL and anon key to the application/test process;
 4. starts the KREW Vite app locally through Playwright `webServer`;
-5. runs the mobile Safari smoke journey and cleanup-prefix checks;
+5. runs the mobile Safari organizer creation, second-account invitation/join smoke journey and cleanup-prefix checks;
 6. uploads Playwright reports, screenshots, videos and traces;
 7. stops the ephemeral Supabase stack.
 
@@ -42,7 +42,7 @@ Global setup and teardown re-check the isolation guard and do not authenticate o
 
 ## Current limitations
 
-- The current isolated workflow runs the short golden smoke path (sign-in, trip creation, invite page, reload and dashboard persistence), not the full product journey.
+- The current isolated workflow runs the golden path (sign-in, trip creation, invite page, reload and dashboard persistence) plus a second-account invitation/join path through the participant questionnaire entry point, not the full product journey.
 - The full journey spec still has provider-dependent steps and is not yet migrated to deterministic provider fixtures. Its legacy remote/live workflow is disabled.
 - Multi-role provisioning is now available in the local bootstrap, but the complete participant/co-organizer/Star journey still needs deterministic orchestration and assertions.
 - Visual audit specs and supplier-live tests are separate from this smoke workflow.
