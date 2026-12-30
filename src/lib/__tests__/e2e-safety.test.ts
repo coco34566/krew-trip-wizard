@@ -54,9 +54,8 @@ describe("KREW E2E safety gate", () => {
     expect(() =>
       assertIsolatedE2EEnvironment({ ...safeEnvironment, KREW_E2E_API_MODE: "real" }),
     ).toThrow(/API_MODE=safe is required/);
-    expect(() =>
-      assertIsolatedE2EEnvironment({ ...safeEnvironment, KREW_E2E_API_MODE: undefined }),
-    ).toThrow(/API_MODE=safe is required/);
+    const { KREW_E2E_API_MODE: _omittedMode, ...withoutMode } = safeEnvironment;
+    expect(() => assertIsolatedE2EEnvironment(withoutMode)).toThrow(/API_MODE=safe is required/);
   });
 
   it("rejects service-role and secret keys in the browser", () => {
