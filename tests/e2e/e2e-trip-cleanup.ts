@@ -64,11 +64,14 @@ async function readBrowserSession(page: Page) {
 }
 
 async function captureSupabaseRequest(request: Request) {
-  if (!/\.supabase\.co\//i.test(request.url())) return null;
+  const configuredUrl = process.env.NEXT_PUBLIC_krewproject_SUPABASE_URL;
+  if (!configuredUrl) return null;
+  const requestUrl = new URL(request.url());
+  if (requestUrl.origin !== new URL(configuredUrl).origin) return null;
   const headers = await request.allHeaders();
   const apiKey = headers.apikey;
   if (!apiKey) return null;
-  return { origin: new URL(request.url()).origin, apiKey };
+  return { origin: requestUrl.origin, apiKey };
 }
 
 async function readCachedRestSession(): Promise<SupabaseRestSession | null> {
