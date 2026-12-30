@@ -37,7 +37,7 @@ Cette matrice décrit les garanties de test à construire. Une fonctionnalité n
 - Playwright utilise actuellement un compte QA Supabase distant et des préfixes de voyages de test.
 - Le nettoyage E2E est limité aux voyages appartenant au compte QA et portant les préfixes réservés, mais son échec ne fait qu'émettre un avertissement.
 - La configuration Playwright ne démarre pas elle-même l'application (webServer absent).
-- La configuration Supabase du dépôt référence le projet de production. L'historique distant et les migrations du dépôt divergent ; une reconstruction complète depuis les migrations du dépôt échoue. Les tests RLS ciblés utilisent donc un fixture PostgreSQL local et sans données, calqué sur les policies de production. Ce fixture n'est pas une reconstruction complète du schéma.
+- La configuration Supabase du dépôt référence le projet de production. Le snapshot historique `001_create_schema.sql` est conservé sous `supabase/legacy/` et exclu du rejeu des migrations : il ne correspond pas au schéma applicatif actuel. Le rejeu complet de la chaîne de migrations est ajouté sur Supabase local éphémère et reste en cours de validation. Les tests RLS ciblés utilisent un fixture PostgreSQL local et sans données, calqué sur les policies de production ; ce fixture ne constitue pas une reconstruction complète du schéma.
 - Les workflows E2E distants sont désactivés par défaut et conditionnés à la variable KREW_E2E_ISOLATED_BACKEND_READY. Preview et Production partagent actuellement le projet Supabase de production. Les parcours navigateur restent à relocaliser sur une base de test isolée.
 
 ## Critères pour marquer une couverture comme acquise
