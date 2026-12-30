@@ -6,6 +6,13 @@ import { assertIsolatedE2EEnvironment } from "./tests/e2e/e2e-safety";
 assertIsolatedE2EEnvironment();
 
 const baseURL = process.env.KREW_E2E_BASE_URL ?? "http://127.0.0.1:3000";
+const localServiceRoleKey = process.env.KREW_E2E_LOCAL_SERVICE_ROLE_KEY!;
+const localServerEnv: Record<string, string> = { ...process.env } as Record<string, string>;
+delete localServerEnv.KREW_E2E_LOCAL_SERVICE_ROLE_KEY;
+localServerEnv.krewproject_SUPABASE_URL = process.env.NEXT_PUBLIC_krewproject_SUPABASE_URL!;
+localServerEnv.krewproject_SUPABASE_SERVICE_ROLE_KEY = localServiceRoleKey;
+// Do not expose the privileged key to Playwright test workers or browser contexts.
+delete process.env.KREW_E2E_LOCAL_SERVICE_ROLE_KEY;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -31,6 +38,7 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120_000,
+    env: localServerEnv,
   },
   projects: [
     { name: "mobile-safari", use: { ...devices["iPhone 14"] } },
