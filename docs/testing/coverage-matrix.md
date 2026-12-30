@@ -1,0 +1,53 @@
+# KREW — matrice de couverture des tests
+
+Cette matrice décrit les garanties de test à construire. Une fonctionnalité n'est considérée comme couverte que lorsqu'un test exécutable vérifie réellement son comportement dans l'environnement adapté.
+
+## Niveaux
+
+- UT : test unitaire, sans réseau ni fournisseur externe.
+- INT : test d'intégration contre une base de test isolée, avec vraies policies/RLS.
+- E2E : parcours navigateur avec comptes distincts.
+- FOURNISSEUR : contrat/API externe, exécuté ponctuellement et explicitement.
+
+## Matrice initiale
+
+| Domaine KREW | UT | INT / RLS | E2E multi-comptes | Fournisseur | État de l'audit |
+|---|---|---|---|---|---|
+| Création et configuration d'un voyage | À cartographier | À ajouter/confirmer | Parcours existant à vérifier | — | Partiel, à vérifier |
+| Invitations et adhésion | À cartographier | À ajouter/confirmer | Scénarios existants à vérifier | — | Partiel, à vérifier |
+| Organisateur et coorganisateur | À cartographier | À ajouter/confirmer | À compléter | — | Non certifié |
+| Participant et Star | À cartographier | À ajouter/confirmer | À compléter | — | Non certifié |
+| Questionnaires et préférences | Tests unitaires existants | RLS réelle multi-identités requise | À compléter | — | Partiel ; tests SQL statiques insuffisants seuls |
+| Disponibilités | À cartographier | À ajouter/confirmer | À compléter | — | Non certifié |
+| Votes et choix collectifs | À cartographier | À ajouter/confirmer | À compléter | — | Non certifié |
+| Budget et calculs | À cartographier | Selon persistance | À compléter | — | Non certifié |
+| Transport | À cartographier | Selon persistance | À compléter | Tests simulés + contrat réel ponctuel | Non certifié |
+| Hébergement | À cartographier | Selon persistance | À compléter | Tests simulés + contrat réel ponctuel | Non certifié |
+| Activités et destinations | À cartographier | Selon persistance | À compléter | Tests simulés + contrat réel ponctuel | Non certifié |
+| Génération IA et planning | Tests moteur déterministes | Persistance à vérifier | Parcours sans appel live requis | Tests live manuels et plafonnés | Non certifié |
+| Récapitulatif et partage | À cartographier | À ajouter/confirmer | À compléter | — | Non certifié |
+| Archivage et suppression | À cartographier | Vérifier cascades/RLS | À compléter | — | Non certifié |
+| Confidentialité et accès aux données | Tests statiques existants | Tests RLS avec identités réelles indispensables | Parcours de refus d'accès | — | Partiel, à renforcer |
+
+## État connu au démarrage du chantier
+
+- Vitest est configuré pour src/**/*.test.* et src/**/*.spec.*.
+- Quatre suites sont explicitement exclues de Vitest car elles utilisent bun:test ou un chargement CommonJS incompatible ; leur exécution effective dans un autre runner reste à prouver.
+- Playwright possède 22 fichiers dans tests/e2e/.
+- Playwright utilise actuellement un compte QA Supabase distant et des préfixes de voyages de test.
+- Le nettoyage E2E est limité aux voyages appartenant au compte QA et portant les préfixes réservés, mais son échec ne fait qu'émettre un avertissement.
+- La configuration Playwright ne démarre pas elle-même l'application (webServer absent).
+- La configuration Supabase du dépôt référence le projet de production. La documentation actuelle signale qu'un environnement Supabase physiquement isolé est nécessaire avant d'automatiser les E2E.
+- Le workflow smoke E2E résout actuellement une Preview Vercel et peut être déclenché par PR ou planification ; il ne constitue donc pas encore une suite isolée et peu coûteuse.
+
+## Critères pour marquer une couverture comme acquise
+
+1. Le test est réellement exécuté en CI.
+2. Il vérifie le comportement, pas seulement la présence d'un fragment de code/SQL.
+3. Il utilise un environnement isolé lorsque des données ou des droits sont concernés.
+4. Il est déterministe et répétable.
+5. Il n'appelle aucun fournisseur payant sans autorisation explicite.
+6. Il ne peut pas écrire dans Supabase Production.
+7. Son résultat est bloquant lorsqu'il protège une règle métier ou une permission critique.
+
+Mettre à jour cette matrice au fur et à mesure des tests réellement ajoutés et exécutés. Ne jamais transformer « à vérifier » en « couvert » sur la seule base de l'existence d'un fichier de test.
