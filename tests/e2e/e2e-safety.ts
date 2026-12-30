@@ -7,6 +7,7 @@ export type E2ESafetyEnvironment = {
   KREW_E2E_BASE_URL?: string;
   NEXT_PUBLIC_krewproject_SUPABASE_URL?: string;
   NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY?: string;
+  KREW_E2E_LOCAL_SERVICE_ROLE_KEY?: string;
 };
 
 function parseUrl(value: string | undefined, label: string) {
@@ -49,18 +50,28 @@ export function assertIsolatedE2EEnvironment(env: E2ESafetyEnvironment = process
     throw new Error("KREW E2E SAFETY: local Supabase must use the isolated default API port 54321.");
   }
   const publishableKey = env.NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY?.trim();
-  let privilegedJwt = false;
-  if (publishableKey?.split(".").length === 3) {
+  const localServiceRoleKey = env.KREW_E2E_LOCAL_SERVICE_ROLE_KEY?.trim();
+  const jwtRole = (key: string | undefined) => {
+    if (!key) return null;
+    const parts = key.split(".");
+    if (parts.length !== 3) return null;
     try {
-      const payload = JSON.parse(atob(publishableKey.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-      privilegedJwt = payload.role === "service_role" || payload.role === "supabase_admin";
+      const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+      return typeof payload.role === "string" ? payload.role : null;
     } catch {
-      // A non-JWT publishable key is valid; malformed JWT-shaped values are rejected below.
-      privilegedJwt = true;
+      return null;
     }
-  }
-  if (!publishableKey || privilegedJwt || /service[_-]?role|sb_secret_/i.test(publishableKey)) {
+  };
+
+  if (!publishableKey || /service[_-]?role|sb_secret_/i.test(publishableKey)) {
     throw new Error("KREW E2E SAFETY: a local anon/publishable key is required; service-role/secret keys are forbidden in the browser.");
+  }
+  const browserKeyRole = jwtRole(publishableKey);
+  if (publishableKey.split(".").length === 3 && browserKeyRole !== "anon") {
+    throw new Error("KREW E2E SAFETY: the browser Supabase JWT must have role=anon.");
+  }
+  if (!localServiceRoleKey || jwtRole(localServiceRoleKey) !== "service_role") {
+    throw new Error("KREW E2E SAFETY: a verified local Supabase service-role JWT is required for server-only admin operations.");
   }
 
   const appUrl = parseUrl(env.KREW_E2E_BASE_URL ?? "http://127.0.0.1:3000", "KREW_E2E_BASE_URL");
