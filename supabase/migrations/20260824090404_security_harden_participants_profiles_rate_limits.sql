@@ -218,3 +218,5 @@ FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.can_access_trip_star_preferences(uuid, uuid)
 TO authenticated, service_role;
 
+-- delete_my_account is created and granted in the later 20260829193000 migration.
+-- Photo-like permissions are handled by 20260824092445_secure_photo_likes_per_user.sql.
