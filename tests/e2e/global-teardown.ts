@@ -1,7 +1,6 @@
 import { assertIsolatedE2EEnvironment } from "./e2e-safety";
-import { runE2ETeardownCleanup } from "./e2e-trip-cleanup";
 
 export default async function globalTeardown() {
+  // All test data belongs to the ephemeral stack, which is destroyed by the workflow.
   assertIsolatedE2EEnvironment();
-  await runE2ETeardownCleanup();
 }
