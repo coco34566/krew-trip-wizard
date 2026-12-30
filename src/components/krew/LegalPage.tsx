@@ -20,7 +20,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
           />
         </div>
         <p className="mt-3 text-sm font-mono text-muted-foreground">
-          Dernière mise à jour : 7 août 2026
+          Dernière mise à jour : 30 décembre 2026
         </p>
         <article className="prose-krew mt-8 space-y-7 text-sm sm:text-base leading-relaxed text-foreground/90">
           {children}
