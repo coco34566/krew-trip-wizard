@@ -88,9 +88,12 @@ function ConfidentialitePage() {
           <li>
             <strong>Mesure d&apos;audience et amélioration du Service</strong> (consentement) : mesure
             d&apos;événements d&apos;utilisation limités via PostHog afin de comprendre les étapes du parcours
-            et d&apos;améliorer KREW. Cette mesure est désactivée tant que le consentement « Mesure
-            d&apos;audience » n&apos;est pas accordé ; elle peut être refusée indépendamment du suivi des clics
-            partenaires.
+            et d&apos;améliorer KREW. Selon l&apos;événement, les propriétés peuvent inclure un identifiant
+            pseudonyme de voyage, le rôle dans le groupe, le type et la taille du voyage, l&apos;étape du
+            parcours, des compteurs de réponses, l&apos;environnement technique et la version du build.
+            Les e-mails, noms, réponses libres et contenus de questionnaires sont exclus des propriétés
+            de mesure. Cette mesure est désactivée tant que le consentement « Mesure d&apos;audience »
+            n&apos;est pas accordé ; elle peut être refusée indépendamment du suivi des clics partenaires.
           </li>
           <li>
             <strong>Profilage et recommandations</strong> : KREW analyse les préférences renseignées par
