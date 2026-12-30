@@ -58,6 +58,7 @@ const entries = {
   KREW_E2E_BASE_URL: "http://127.0.0.1:3000",
   NEXT_PUBLIC_krewproject_SUPABASE_URL: apiUrl,
   NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: anonKey,
+  KREW_E2E_LOCAL_SERVICE_ROLE_KEY: serviceRoleKey,
   KREW_E2E_EMAIL: organizerEmail,
   KREW_E2E_PASSWORD: password,
   KREW_E2E_PARTICIPANT_EMAIL: participantEmail,
