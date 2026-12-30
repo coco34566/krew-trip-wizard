@@ -50,10 +50,13 @@ describe("KREW E2E safety gate", () => {
     ).toThrow(/application must run locally/);
   });
 
-  it("rejects live provider mode in the isolated suite", () => {
+  it("rejects live and unspecified provider modes in the isolated suite", () => {
     expect(() =>
       assertIsolatedE2EEnvironment({ ...safeEnvironment, KREW_E2E_API_MODE: "real" }),
-    ).toThrow(/live provider mode is forbidden/);
+    ).toThrow(/API_MODE=safe is required/);
+    expect(() =>
+      assertIsolatedE2EEnvironment({ ...safeEnvironment, KREW_E2E_API_MODE: undefined }),
+    ).toThrow(/API_MODE=safe is required/);
   });
 
   it("rejects service-role and secret keys in the browser", () => {
@@ -61,6 +64,16 @@ describe("KREW E2E safety gate", () => {
       assertIsolatedE2EEnvironment({
         ...safeEnvironment,
         NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: "sb_secret_do_not_use",
+      }),
+    ).toThrow(/service-role\/secret keys are forbidden/);
+  });
+
+  it("rejects a service-role JWT even when it has no readable key prefix", () => {
+    const payload = Buffer.from(JSON.stringify({ role: "service_role" })).toString("base64url");
+    expect(() =>
+      assertIsolatedE2EEnvironment({
+        ...safeEnvironment,
+        NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY: `header.${payload}.signature`,
       }),
     ).toThrow(/service-role\/secret keys are forbidden/);
   });
