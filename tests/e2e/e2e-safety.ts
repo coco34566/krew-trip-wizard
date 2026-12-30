@@ -30,7 +30,10 @@ function parseUrl(value: string | undefined, label: string) {
  * A remote project requires a separately reviewed implementation and is not
  * accepted through an environment variable or repository flag.
  */
-export function assertIsolatedE2EEnvironment(env: E2ESafetyEnvironment = process.env) {
+export function assertIsolatedE2EEnvironment(
+  env: E2ESafetyEnvironment = process.env,
+  options: { requireServerRoleKey?: boolean } = {},
+) {
   if (env.KREW_E2E_ISOLATED_BACKEND !== "true") {
     throw new Error("KREW E2E SAFETY: set KREW_E2E_ISOLATED_BACKEND=true only for the local ephemeral Supabase workflow.");
   }
@@ -70,7 +73,7 @@ export function assertIsolatedE2EEnvironment(env: E2ESafetyEnvironment = process
   if (publishableKey.split(".").length === 3 && browserKeyRole !== "anon") {
     throw new Error("KREW E2E SAFETY: the browser Supabase JWT must have role=anon.");
   }
-  if (!localServiceRoleKey || jwtRole(localServiceRoleKey) !== "service_role") {
+  if (options.requireServerRoleKey !== false && (!localServiceRoleKey || jwtRole(localServiceRoleKey) !== "service_role")) {
     throw new Error("KREW E2E SAFETY: a verified local Supabase service-role JWT is required for server-only admin operations.");
   }
 
