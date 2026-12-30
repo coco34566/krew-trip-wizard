@@ -1,18 +1,7 @@
 -- KREW Souvenirs — secure photo foundation
 -- Photos must be stored as private Supabase Storage objects.
--- The base table is created here because this security migration sorts before
--- the legacy table migration. Production already has this table; IF NOT EXISTS
--- makes fresh local migration replay deterministic without changing live data.
-create table if not exists public.trip_photos (
-    id uuid default gen_random_uuid() primary key,
-    trip_id uuid references public.trips(id) on delete cascade not null,
-    url text not null,
-    author text not null,
-    likes integer default 0 not null,
-    created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
+-- This migration upgrades the existing metadata table and removes the legacy public RLS policy.
 
--- Upgrade the existing metadata table and remove the legacy public RLS policy.
 alter table public.trip_photos
   add column if not exists owner_user_id uuid references auth.users(id) on delete set null,
   add column if not exists storage_path text,
