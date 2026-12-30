@@ -169,20 +169,9 @@ jobs:
           appendFileSync(process.env.GITHUB_ENV, `KREW_E2E_DEPLOYMENT_SHA=${current.deploymentSha}\n`);
           console.log(`Current app tree ${targetCommit.commit.tree.sha}: ${current.url} (deployment ${current.deploymentSha})`);
 
-          if (process.env.BASE_SHA) {
-            const previousAppCommit = await nearestAppCommit(process.env.BASE_SHA);
-            if (previousAppCommit.sha !== targetCommit.sha) {
-              const before = await waitForPreview(previousAppCommit);
-              if (before) {
-                appendFileSync(process.env.GITHUB_ENV, `KREW_E2E_BEFORE_URL=${before.url}\n`);
-                appendFileSync(process.env.GITHUB_ENV, `KREW_E2E_BEFORE_SHA=${previousAppCommit.sha}\n`);
-                appendFileSync(process.env.GITHUB_ENV, `KREW_E2E_BEFORE_DEPLOYMENT_SHA=${before.deploymentSha}\n`);
-                console.log(`Before app tree ${previousAppCommit.commit.tree.sha}: ${before.url} (deployment ${before.deploymentSha})`);
-              } else {
-                console.log("::warning::Previous Vercel preview unavailable; comparative visual checks may be skipped.");
-              }
-            }
-          }
+          # Comparative before/after screenshots are optional. Do not block the
+          # functional smoke suite while searching for an older preview deployment.
+          console.log("Skipping optional previous-preview lookup; current preview is ready.");
           NODE
 
       - name: Run npm ci
