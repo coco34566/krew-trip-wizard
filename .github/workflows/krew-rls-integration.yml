@@ -1,0 +1,37 @@
+name: KREW Questionnaire RLS Integration
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: krew-questionnaire-rls-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  questionnaire-rls:
+    name: Questionnaire RLS contract (local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI (stable v2)
+        uses: supabase/setup-cli@v3
+        with:
+          version: v2.stable
+
+      - name: Start isolated local Supabase fixture
+        run: supabase start --workdir supabase/rls-test
+
+      - name: Run real PostgreSQL RLS tests
+        run: supabase test db --workdir supabase/rls-test
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --workdir supabase/rls-test --no-backup

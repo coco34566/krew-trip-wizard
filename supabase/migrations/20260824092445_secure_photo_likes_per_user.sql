@@ -84,10 +84,20 @@ begin
 end;
 $$;
 
-revoke execute on function public.increment_trip_photo_likes(uuid)
-from public, anon, authenticated;
-
 revoke execute on function public.toggle_trip_photo_like(uuid)
 from public, anon;
 grant execute on function public.toggle_trip_photo_like(uuid)
 to authenticated;
+
+-- Older deployments still contain this legacy aggregate RPC. Clean local
+-- migration replays do not create it, so revoke it only when it exists.
+DO $migration$
+BEGIN
+  IF to_regprocedure('public.increment_trip_photo_likes(uuid)') IS NOT NULL THEN
+    REVOKE EXECUTE ON FUNCTION public.increment_trip_photo_likes(uuid)
+      FROM public, anon, authenticated;
+    GRANT EXECUTE ON FUNCTION public.increment_trip_photo_likes(uuid)
+      TO service_role;
+  END IF;
+END;
+$migration$;
