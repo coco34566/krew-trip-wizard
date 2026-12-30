@@ -84,9 +84,6 @@ begin
 end;
 $$;
 
-revoke execute on function public.increment_trip_photo_likes(uuid)
-from public, anon, authenticated;
-
 revoke execute on function public.toggle_trip_photo_like(uuid)
 from public, anon;
 grant execute on function public.toggle_trip_photo_like(uuid)

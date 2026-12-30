@@ -218,12 +218,3 @@ FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.can_access_trip_star_preferences(uuid, uuid)
 TO authenticated, service_role;
 
-REVOKE EXECUTE ON FUNCTION public.delete_my_account()
-FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.delete_my_account()
-TO authenticated;
-
-REVOKE EXECUTE ON FUNCTION public.increment_trip_photo_likes(uuid)
-FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.increment_trip_photo_likes(uuid)
-TO authenticated;
