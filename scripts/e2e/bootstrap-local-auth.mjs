@@ -52,6 +52,9 @@ async function createConfirmedUser(email) {
 await createConfirmedUser(organizerEmail);
 await createConfirmedUser(participantEmail);
 
+console.log(`::add-mask::${serviceRoleKey}`);
+console.log(`::add-mask::${password}`);
+
 const entries = {
   KREW_E2E_ISOLATED_BACKEND: "true",
   KREW_E2E_API_MODE: "safe",
