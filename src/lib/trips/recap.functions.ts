@@ -16,6 +16,7 @@ export const getTripRecap = createServerFn({ method: "GET" })
 
     // Membre uniquement
     const isAdmin = isTripAdmin(trip.data, userId);
+    const isOwner = trip.data.owner_id === userId;
     if (!isAdmin) {
       const email = (typeof context.claims?.email === "string" ? context.claims.email : "")
         .trim()
