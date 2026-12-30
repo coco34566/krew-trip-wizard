@@ -14,10 +14,12 @@
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:smoke": "playwright test golden-trip-flow.spec.ts cleanup-e2e-trips.spec.ts --project=mobile-safari",
+    "test:e2e:smoke": "playwright test golden-trip-flow.spec.ts participant-join-smoke.spec.ts cleanup-e2e-trips.spec.ts --project=mobile-safari",
     "test:e2e:full": "playwright test full-trip-flow.spec.ts --project=mobile-safari",
     "test:e2e:visual": "playwright test journey-visual-audit.spec.ts reference-surfaces-visual-audit.spec.ts join-visual-audit.spec.ts",
-    "test:ci": "npm run test:unit && npm run test:e2e:smoke"
+    "test:ci": "npm run test:unit",
+    "test:e2e:isolated": "playwright test golden-trip-flow.spec.ts participant-join-smoke.spec.ts cleanup-e2e-trips.spec.ts --project=mobile-safari",
+    "test:e2e:bootstrap": "node scripts/e2e/bootstrap-local-auth.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

@@ -60,3 +60,19 @@ Cette matrice décrit les garanties de test à construire. Une fonctionnalité n
 7. Son résultat est bloquant lorsqu'il protège une règle métier ou une permission critique.
 
 Mettre à jour cette matrice au fur et à mesure des tests réellement ajoutés et exécutés. Ne jamais transformer « à vérifier » en « couvert » sur la seule base de l'existence d'un fichier de test.
+
+
+## Mise à jour de l'implémentation — PR #439
+
+- Le fichier `tests/e2e/e2e-safety.ts` impose désormais un mode fail-closed : backend Supabase local sur le port 54321, application locale sur le port 3000, mode fournisseur `safe`, clé anon dans le navigateur et clé service-role locale réservée au processus serveur.
+- `playwright.config.ts` refuse les projets Supabase distants et les URL Vercel dès le chargement de la configuration. Il démarre lui-même l'application Vite locale.
+- Le workflow `KREW Isolated E2E Smoke` est déclenché uniquement par `workflow_dispatch`. Il démarre Supabase local, rejoue les migrations, crée deux identités QA confirmées dans cette stack, exécute le smoke mobile et détruit la stack.
+- Le secret service-role local est validé, transmis uniquement au processus serveur KREW, puis retiré de l'environnement du runner Playwright. Il n'est jamais injecté dans le navigateur.
+- Le script Vercel ignore-build traite désormais `scripts/e2e/` comme une modification neutre ; les changements de tests et de documentation ne doivent pas déclencher de Preview.
+- L'ancien workflow full journeys qui acceptait une URL distante et le mode fournisseurs réels est désactivé jusqu'à la disponibilité de fixtures déterministes.
+- Le smoke isolé couvre désormais deux parcours navigateur : connexion QA, création d'un voyage, invitation, rechargement et persistance ; puis connexion d'un second compte QA, ouverture de l'invitation, adhésion au voyage et accès au début du questionnaire participant. Il n'a pas encore été exécuté manuellement.
+- Les parcours participant/coorganisateur/Star, les votes, les transports, les hébergements, la génération du planning, les scénarios d'erreur et l'audit qualitatif ne sont pas encore implémentés dans la suite isolée.
+- Les tests du garde-fou sont ajoutés à Vitest. Sur le SHA `3b8be468bc8808ee35e76dad36c4eb097f6679c6`, TypeScript, `noUnusedLocals`, Knip, contrat ignore-build, Vitest et build ont réussi ; la suite RLS locale a réussi avec 19 assertions PostgreSQL.
+- Le workflow manuel n'a pas encore été exécuté. Il n'est disponible dans l'interface Actions qu'après intégration du fichier de workflow dans la branche par défaut ; aucune campagne distante ou fournisseur réel n'a été lancée.
+
+Ne pas marquer les domaines du tableau comme E2E couverts sur la seule base de ce smoke. La couverture complète reste non certifiée.

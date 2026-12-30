@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const NEUTRAL_PATHS = [
@@ -10,6 +11,7 @@ const NEUTRAL_PATHS = [
   "vitest.config.ts",
   "scripts/vercel-ignore-build.mjs",
   "scripts/vercel-ignore-build.test.mjs",
+  "scripts/e2e/",
 ];
 
 export function isBuildRelevantPath(file) {
@@ -28,8 +30,34 @@ export function getDiffBase(env = process.env) {
   return getPreviousDeploymentSha(env);
 }
 
-export function shouldSkipBuild(changedFiles) {
-  return changedFiles.length === 0 || changedFiles.every((file) => !isBuildRelevantPath(file));
+export function shouldSkipBuild(changedFiles, options = {}) {
+  return changedFiles.length === 0 || changedFiles.every((file) => {
+    if (file === "package.json" && options.packageJsonRuntimeChanged === false) return true;
+    return !isBuildRelevantPath(file);
+  });
+}
+
+function comparablePackageManifest(manifest) {
+  const ignoredScriptNames = new Set(["test", "lint", "format"]);
+  const scripts = Object.fromEntries(
+    Object.entries(manifest.scripts ?? {}).filter(([name]) =>
+      !ignoredScriptNames.has(name) && !name.startsWith("test:"),
+    ),
+  );
+  return { ...manifest, scripts };
+}
+
+function packageJsonChangesRuntime(previousSha) {
+  try {
+    const previous = spawnSync("git", ["show", `${previousSha}:package.json`], { encoding: "utf8" });
+    if (previous.status !== 0 || previous.error) return true;
+    const before = comparablePackageManifest(JSON.parse(previous.stdout));
+    const after = comparablePackageManifest(JSON.parse(readFileSync("package.json", "utf8")));
+    return JSON.stringify(before) !== JSON.stringify(after);
+  } catch {
+    // Fail open: an unreadable or invalid manifest must never suppress a build.
+    return true;
+  }
 }
 
 function main() {
@@ -52,9 +80,14 @@ function main() {
   }
 
   const changedFiles = diff.stdout.split(/\r?\n/).map((file) => file.trim()).filter(Boolean);
-  const relevantFiles = changedFiles.filter(isBuildRelevantPath);
+  const packageJsonRuntimeChanged = changedFiles.includes("package.json")
+    ? packageJsonChangesRuntime(previous)
+    : true;
+  const relevantFiles = changedFiles.filter((file) =>
+    file === "package.json" && !packageJsonRuntimeChanged ? false : isBuildRelevantPath(file),
+  );
 
-  if (shouldSkipBuild(changedFiles)) {
+  if (shouldSkipBuild(changedFiles, { packageJsonRuntimeChanged })) {
     console.log("Vercel ignore-build: no application/runtime files changed; skip this deployment.");
     console.log("Inspected " + changedFiles.length + " changed file(s).");
     process.exit(0);

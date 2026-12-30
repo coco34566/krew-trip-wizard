@@ -6,6 +6,7 @@ test("skips Vercel builds for test, documentation, migration and workflow-only c
   const changedFiles = [
     ".github/workflows/pr-build.yml",
     "tests/e2e/golden-trip-flow.spec.ts",
+    "scripts/e2e/bootstrap-local-auth.mjs",
     "docs/testing/coverage-matrix.md",
     "supabase/migrations/20261230100945_restrict_questionnaire_feedback_reads.sql",
     "src/lib/__tests__/questionnaire-feedback-rls.test.ts",
@@ -38,4 +39,9 @@ test("reads Vercel documented previous deployment SHA", () => {
 
 test("an empty diff contains no application changes", () => {
   assert.equal(shouldSkipBuild([]), true);
+});
+
+test("skips package.json changes limited to test/lint scripts but preserves runtime script changes", () => {
+  assert.equal(shouldSkipBuild(["package.json"], { packageJsonRuntimeChanged: false }), true);
+  assert.equal(shouldSkipBuild(["package.json"], { packageJsonRuntimeChanged: true }), false);
 });
