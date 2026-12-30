@@ -210,7 +210,9 @@ async function runJourney(page: Page, browser: Browser, testInfo: TestInfo, prof
     if (!password) throw new Error("TEST_SETUP: KREW_E2E_PASSWORD is required");
     participantContext = await browser.newContext({ ...testInfo.project.use, baseURL: process.env.KREW_E2E_BASE_URL } as any);
     const participantPage = await participantContext.newPage();
-    await authenticateSecondParticipant(participantPage, invitePath, tripId!, "krew.qa.participant@gmail.com", password);
+    const participantEmail = process.env.KREW_E2E_PARTICIPANT_EMAIL;
+    if (!participantEmail) throw new Error("TEST_SETUP: KREW_E2E_PARTICIPANT_EMAIL is required");
+    await authenticateSecondParticipant(participantPage, invitePath, tripId!, participantEmail, password);
     stage = "participant-join";
     await handleNormalUserUi(participantPage);
     await participantPage.locator("#join-firstname").fill(profile.kind === "complex" ? "QA Outdoor" : "QA2");
