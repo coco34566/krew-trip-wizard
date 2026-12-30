@@ -37,8 +37,17 @@ Cette matrice décrit les garanties de test à construire. Une fonctionnalité n
 - Playwright utilise actuellement un compte QA Supabase distant et des préfixes de voyages de test.
 - Le nettoyage E2E est limité aux voyages appartenant au compte QA et portant les préfixes réservés, mais son échec ne fait qu'émettre un avertissement.
 - La configuration Playwright ne démarre pas elle-même l'application (webServer absent).
-- La configuration Supabase du dépôt référence le projet de production. Le snapshot historique `001_create_schema.sql` est conservé sous `supabase/legacy/` et exclu du rejeu des migrations : il ne correspond pas au schéma applicatif actuel. Le rejeu complet de la chaîne de migrations est ajouté sur Supabase local éphémère et reste en cours de validation. Les tests RLS ciblés utilisent un fixture PostgreSQL local et sans données, calqué sur les policies de production ; ce fixture ne constitue pas une reconstruction complète du schéma.
+- La configuration Supabase du dépôt référence le projet de production. Le snapshot historique `001_create_schema.sql` est conservé sous `supabase/legacy/` et exclu du rejeu des migrations : il ne correspond pas au schéma applicatif actuel. Le rejeu complet de la chaîne de migrations a réussi sur Supabase local éphémère le 30/12/2026, jusqu'à la migration 20261230100945. Le projet distant n'a pas été lié ni modifié. Les tests RLS ciblés utilisent un fixture PostgreSQL local et sans données, calqué sur les policies de production ; ce fixture ne constitue pas une reconstruction complète du schéma.
 - Les workflows E2E distants sont désactivés par défaut et conditionnés à la variable KREW_E2E_ISOLATED_BACKEND_READY. Preview et Production partagent actuellement le projet Supabase de production. Les parcours navigateur restent à relocaliser sur une base de test isolée.
+
+## Validation CI du 30/12/2026
+
+- CI applicative : TypeScript, contrôles ciblés `noUnusedLocals`, Knip, contrat ignore-build, tests unitaires Vitest et build : tous réussis sur la PR #438.
+- Intégration RLS : 19 assertions PostgreSQL réussies sur la fixture locale isolée.
+- Migrations : rejeu intégral réussi sur une instance Supabase locale éphémère, sans accès ni écriture sur Production.
+- Vercel : le contrat ignore-build a été vérifié dans les logs. Une première Preview peut être créée lors du premier déploiement d'une nouvelle branche, car Vercel ne dispose pas encore de SHA précédent ; les commits ultérieurs limités aux tests/docs/migrations sont ignorés avant le build.
+- Aucun appel aux fournisseurs de voyage, à Gemini ou à Tavily dans ces contrôles.
+- La couverture métier globale et les parcours E2E multi-comptes ne sont pas déclarés exhaustifs.
 
 ## Critères pour marquer une couverture comme acquise
 
