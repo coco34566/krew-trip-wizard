@@ -1,4 +1,3 @@
-const PRODUCTION_SUPABASE_PROJECT_REF = "mhhjljmtkxkbicegjdkw";
 const LOCAL_SUPABASE_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 const LOCAL_APP_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
 
@@ -35,8 +34,8 @@ export function assertIsolatedE2EEnvironment(env: E2ESafetyEnvironment = process
     throw new Error("KREW E2E SAFETY: set KREW_E2E_ISOLATED_BACKEND=true only for the local ephemeral Supabase workflow.");
   }
 
-  if (env.KREW_E2E_API_MODE === "real") {
-    throw new Error("KREW E2E SAFETY: live provider mode is forbidden in the isolated E2E suite.");
+  if (env.KREW_E2E_API_MODE !== "safe") {
+    throw new Error("KREW E2E SAFETY: KREW_E2E_API_MODE=safe is required; live/unspecified provider modes are forbidden.");
   }
 
   const supabaseUrl = parseUrl(
@@ -49,12 +48,18 @@ export function assertIsolatedE2EEnvironment(env: E2ESafetyEnvironment = process
   if (supabaseUrl.port !== "54321") {
     throw new Error("KREW E2E SAFETY: local Supabase must use the isolated default API port 54321.");
   }
-  if (supabaseUrl.hostname === PRODUCTION_SUPABASE_PROJECT_REF + ".supabase.co") {
-    throw new Error("KREW E2E SAFETY: production Supabase project detected; refusing to run.");
-  }
-
   const publishableKey = env.NEXT_PUBLIC_krewproject_SUPABASE_PUBLISHABLE_KEY?.trim();
-  if (!publishableKey || /service[_-]?role|sb_secret_/i.test(publishableKey)) {
+  let privilegedJwt = false;
+  if (publishableKey?.split(".").length === 3) {
+    try {
+      const payload = JSON.parse(atob(publishableKey.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      privilegedJwt = payload.role === "service_role" || payload.role === "supabase_admin";
+    } catch {
+      // A non-JWT publishable key is valid; malformed JWT-shaped values are rejected below.
+      privilegedJwt = true;
+    }
+  }
+  if (!publishableKey || privilegedJwt || /service[_-]?role|sb_secret_/i.test(publishableKey)) {
     throw new Error("KREW E2E SAFETY: a local anon/publishable key is required; service-role/secret keys are forbidden in the browser.");
   }
 
