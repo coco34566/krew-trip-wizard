@@ -26,12 +26,8 @@ function ConfidentialitePage() {
           .
         </p>
         <p>
-          Contact vie privée :{" "}
-          <a className="text-primary underline" href="mailto:privacy@krew.app">
-            privacy@krew.app
-          </a>
-          . Cette adresse pourra être remplacée par l&apos;adresse officielle de l&apos;éditeur lors de
-          la mise en place de la structure juridique définitive.
+          Contact vie privée : [Adresse e-mail dédiée aux demandes relatives aux données personnelles
+          à compléter avant mise en production].
         </p>
       </LegalSection>
 
@@ -210,9 +206,7 @@ function ConfidentialitePage() {
         </p>
         <p>
           Pour exercer vos droits :{" "}
-          <a className="text-primary underline" href="mailto:privacy@krew.app">
-            privacy@krew.app
-          </a>
+          [Adresse e-mail dédiée aux demandes relatives aux données personnelles]
           . Vous pouvez également introduire une réclamation auprès de la{" "}
           <a
             className="text-primary underline"
