@@ -20,12 +20,16 @@ export function isBuildRelevantPath(file) {
   return true;
 }
 
+export function getPreviousDeploymentSha(env = process.env) {
+  return env.VERCEL_GIT_PREVIOUS_SHA || env.VERCEL_GIT_PREVIOUS_COMMIT_SHA || "";
+}
+
 export function shouldSkipBuild(changedFiles) {
   return changedFiles.length === 0 || changedFiles.every((file) => !isBuildRelevantPath(file));
 }
 
 function main() {
-  const previous = process.env.VERCEL_GIT_PREVIOUS_COMMIT_SHA;
+  const previous = getPreviousDeploymentSha();
   const current = process.env.VERCEL_GIT_COMMIT_SHA;
 
   // Fail open: missing commit metadata must never suppress an application build.

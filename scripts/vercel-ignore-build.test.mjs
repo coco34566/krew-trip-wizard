@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isBuildRelevantPath, shouldSkipBuild } from "./vercel-ignore-build.mjs";
+import { getPreviousDeploymentSha, isBuildRelevantPath, shouldSkipBuild } from "./vercel-ignore-build.mjs";
 
 test("skips Vercel builds for test, documentation, migration and workflow-only changes", () => {
   const changedFiles = [
@@ -27,6 +27,12 @@ test("does not skip when application code or runtime dependencies change", () =>
     assert.equal(isBuildRelevantPath(file), true, file);
   }
   assert.equal(shouldSkipBuild(["tests/e2e/example.spec.ts", "src/routes/index.tsx"]), false);
+});
+
+test("reads Vercel documented previous deployment SHA", () => {
+  assert.equal(getPreviousDeploymentSha({ VERCEL_GIT_PREVIOUS_SHA: "previous-sha" }), "previous-sha");
+  assert.equal(getPreviousDeploymentSha({ VERCEL_GIT_PREVIOUS_COMMIT_SHA: "legacy-sha" }), "legacy-sha");
+  assert.equal(getPreviousDeploymentSha({}), "");
 });
 
 test("an empty diff contains no application changes", () => {
