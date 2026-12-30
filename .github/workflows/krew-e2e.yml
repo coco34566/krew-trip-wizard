@@ -1,12 +1,8 @@
 name: KREW Smoke E2E
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
+  # Re-enable automated E2E only after KREW_E2E_ISOLATED_BACKEND_READY is configured.
   workflow_dispatch:
-  schedule:
-    - cron: "15 3 * * *"
 
 concurrency:
   group: krew-e2e-${{ github.event.pull_request.number || github.ref }}
@@ -15,7 +11,7 @@ concurrency:
 jobs:
   smoke:
     # Repository secrets are never exposed to code coming from a fork.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: vars.KREW_E2E_ISOLATED_BACKEND_READY == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.55.0-noble

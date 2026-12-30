@@ -24,6 +24,7 @@ on:
 
 jobs:
   full-journeys:
+    if: vars.KREW_E2E_ISOLATED_BACKEND_READY == 'true'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.55.0-noble
