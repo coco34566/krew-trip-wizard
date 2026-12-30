@@ -60,7 +60,7 @@ jobs:
           echo "Global Knip exit code: $code; repository-wide pre-existing findings are reported above."
 
       - name: Run unit tests
-        run: npm test
+        run: npm run test:unit
 
       - name: Build application
         run: npm run build

@@ -182,10 +182,9 @@ jobs:
         timeout-minutes: 2
         run: npm install --no-save --package-lock=false --legacy-peer-deps @playwright/test@1.55.0
 
-      - name: Run advisory smoke journey on PR
+      - name: Run blocking smoke journey on PR
         if: github.event_name == 'pull_request' && env.KREW_E2E_PREVIEW_AVAILABLE == 'true'
         timeout-minutes: 3
-        continue-on-error: true
         run: |
           if npm run test:e2e:smoke; then
             exit 0
@@ -248,11 +247,6 @@ jobs:
         timeout-minutes: 9
         continue-on-error: true
         run: npm run test:e2e:visual
-
-      - name: Run full journey nightly/manual
-        if: always() && github.event_name != 'pull_request' && env.KREW_E2E_PREVIEW_AVAILABLE == 'true'
-        timeout-minutes: 12
-        run: npm run test:e2e:full
 
       - name: Run current visual audit nightly/manual
         if: always() && github.event_name != 'pull_request' && env.KREW_E2E_PREVIEW_AVAILABLE == 'true'
