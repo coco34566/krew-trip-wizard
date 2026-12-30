@@ -38,9 +38,7 @@ No remote Supabase project, Vercel Preview, external travel API, Gemini or Tavil
 
 ## Cleanup guarantees
 
-The global setup and teardown re-check the isolation guard. The cleanup helper captures only requests to the configured local Supabase origin, and uses the authenticated QA user's access token and anon key. It never uses a service-role key for row cleanup. Every delete is additionally constrained by trip id, exact owner id and exact trip name.
-
-The local stack is ephemeral, so the workflow does not need to purge stale data from a shared QA account. Cleanup failures are attached to the report; they must not be interpreted as a successful cleanup.
+Global setup and teardown re-check the isolation guard and do not authenticate or run broad cleanup queries. Each trip-creating scenario uses its own afterEach cleanup through the normal application UI. The workflow then destroys the entire local Supabase stack, including any residual test rows, even if a test failed. No shared QA account or persistent backend is involved.
 
 ## Current limitations
 
