@@ -10,6 +10,7 @@ const NEUTRAL_PATHS = [
   "vitest.config.ts",
   "scripts/vercel-ignore-build.mjs",
   "scripts/vercel-ignore-build.test.mjs",
+  "scripts/e2e/",
 ];
 
 export function isBuildRelevantPath(file) {
