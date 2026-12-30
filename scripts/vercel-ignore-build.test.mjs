@@ -31,9 +31,8 @@ test("does not skip when application code or runtime dependencies change", () =>
 
 test("reads Vercel documented previous deployment SHA", () => {
   assert.equal(getPreviousDeploymentSha({ VERCEL_GIT_PREVIOUS_SHA: "previous-sha" }), "previous-sha");
-  assert.equal(getPreviousDeploymentSha({ VERCEL_GIT_PREVIOUS_COMMIT_SHA: "legacy-sha" }), "legacy-sha");
   assert.equal(getPreviousDeploymentSha({}), "");
-  assert.equal(getDiffBase({}), "HEAD^");
+  assert.equal(getDiffBase({}), "");
   assert.equal(getDiffBase({ VERCEL_GIT_PREVIOUS_SHA: "previous-sha" }), "previous-sha");
 });
 
