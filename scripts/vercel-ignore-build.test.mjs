@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getPreviousDeploymentSha, isBuildRelevantPath, shouldSkipBuild } from "./vercel-ignore-build.mjs";
+import { getDiffBase, getPreviousDeploymentSha, isBuildRelevantPath, shouldSkipBuild } from "./vercel-ignore-build.mjs";
 
 test("skips Vercel builds for test, documentation, migration and workflow-only changes", () => {
   const changedFiles = [
@@ -33,6 +33,8 @@ test("reads Vercel documented previous deployment SHA", () => {
   assert.equal(getPreviousDeploymentSha({ VERCEL_GIT_PREVIOUS_SHA: "previous-sha" }), "previous-sha");
   assert.equal(getPreviousDeploymentSha({ VERCEL_GIT_PREVIOUS_COMMIT_SHA: "legacy-sha" }), "legacy-sha");
   assert.equal(getPreviousDeploymentSha({}), "");
+  assert.equal(getDiffBase({}), "HEAD^");
+  assert.equal(getDiffBase({ VERCEL_GIT_PREVIOUS_SHA: "previous-sha" }), "previous-sha");
 });
 
 test("an empty diff contains no application changes", () => {

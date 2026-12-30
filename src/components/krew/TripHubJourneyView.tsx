@@ -3,6 +3,7 @@ import type { TripHubData } from "@/hooks/useTripHubData";
 
 type TimelineStep = Parameters<typeof KrewJourneyTimeline>[0]["steps"][number];
 import { PROFILE_LABELS, type StayProfileId } from "@/lib/krew/stay-profiles";
+import { isTripHubStepAvailable } from "@/lib/krew/trip-hub-step-availability";
 
 export function TripHubJourneyView({
   tripId,
@@ -48,25 +49,19 @@ export function TripHubJourneyView({
   else if (destDone && !transportDone) nextActionId = "transport";
   else if (destDone && !planDone && data.isOwner) nextActionId = "planning";
 
-  const isStepAvailable = (id: string): boolean => {
-    if (id === "availability" || id === "preferences" || id === "star") return true;
-    if (id === "dates") return true;
-    if (id === "profile") return datesReady && profileReady;
-    if (id === "destination") {
-      return datesReady && (profileDone || Boolean(hub.profile?.legacyBypass));
-    }
-    if (id === "accommodation" || id === "transport") return destDone;
-    if (id === "planning" || id === "tasks" || id === "packing") return destDone;
-    return false;
-  };
-
   const getStepStatus = (
     id: string,
     isGroupDone: boolean,
   ): "done" | "next_action" | "available" | "upcoming" => {
     if (isGroupDone) return "done";
     if (id === nextActionId) return "next_action";
-    if (isStepAvailable(id)) return "available";
+    if (isTripHubStepAvailable(id, {
+      datesReady,
+      profileReady,
+      profileDone,
+      profileLegacyBypass: Boolean(hub.profile?.legacyBypass),
+      destinationDone: destDone,
+    })) return "available";
     return "upcoming";
   };
 

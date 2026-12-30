@@ -32,7 +32,7 @@ Cette matrice décrit les garanties de test à construire. Une fonctionnalité n
 ## État connu au démarrage du chantier
 
 - Vitest est configuré pour src/**/*.test.* et src/**/*.spec.*.
-- Quatre suites sont explicitement exclues de Vitest car elles utilisent bun:test ou un chargement CommonJS incompatible ; leur exécution effective dans un autre runner reste à prouver.
+- Les quatre anciennes suites exclues de Vitest sont converties vers Vitest ; les tests de logique copiée sont remplacés par des assertions sur les helpers réellement utilisés en production.
 - Playwright possède 22 fichiers dans tests/e2e/.
 - Playwright utilise actuellement un compte QA Supabase distant et des préfixes de voyages de test.
 - Le nettoyage E2E est limité aux voyages appartenant au compte QA et portant les préfixes réservés, mais son échec ne fait qu'émettre un avertissement.

@@ -24,13 +24,17 @@ export function getPreviousDeploymentSha(env = process.env) {
   return env.VERCEL_GIT_PREVIOUS_SHA || env.VERCEL_GIT_PREVIOUS_COMMIT_SHA || "";
 }
 
+export function getDiffBase(env = process.env) {
+  return getPreviousDeploymentSha(env) || "HEAD^";
+}
+
 export function shouldSkipBuild(changedFiles) {
   return changedFiles.length === 0 || changedFiles.every((file) => !isBuildRelevantPath(file));
 }
 
 function main() {
-  const previous = getPreviousDeploymentSha();
-  const current = process.env.VERCEL_GIT_COMMIT_SHA;
+  const previous = getDiffBase();
+  const current = process.env.VERCEL_GIT_COMMIT_SHA || "HEAD";
 
   // Fail open: missing commit metadata must never suppress an application build.
   if (!previous || !current) {
