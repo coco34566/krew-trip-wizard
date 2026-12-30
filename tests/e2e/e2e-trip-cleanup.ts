@@ -213,7 +213,7 @@ async function deleteMatchingTrips(session: SupabaseRestSession, predicate: (tri
 }
 
 export async function runE2EStartupCleanup() {
-  assertIsolatedE2EEnvironment();
+  assertIsolatedE2EEnvironment(process.env, { requireServerRoleKey: false });
   ensureE2ERunToken();
 
   try {
@@ -244,7 +244,7 @@ export async function runE2EStartupCleanup() {
 }
 
 export async function runE2ETeardownCleanup() {
-  assertIsolatedE2EEnvironment();
+  assertIsolatedE2EEnvironment(process.env, { requireServerRoleKey: false });
   try {
     const session = await readCachedRestSession();
     if (!session) {
