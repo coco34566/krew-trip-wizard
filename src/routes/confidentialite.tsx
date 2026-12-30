@@ -26,12 +26,8 @@ function ConfidentialitePage() {
           .
         </p>
         <p>
-          Contact vie privée :{" "}
-          <a className="text-primary underline" href="mailto:privacy@krew.app">
-            privacy@krew.app
-          </a>
-          . Cette adresse pourra être remplacée par l&apos;adresse officielle de l&apos;éditeur lors de
-          la mise en place de la structure juridique définitive.
+          Contact vie privée : [Adresse e-mail dédiée aux demandes relatives aux données personnelles
+          à compléter avant mise en production].
         </p>
       </LegalSection>
 
@@ -90,9 +86,14 @@ function ConfidentialitePage() {
             abusifs, détection et résolution des incidents.
           </li>
           <li>
-            <strong>Amélioration du Service</strong> : analyse technique et fonctionnelle nécessaire à
-            l&apos;amélioration de KREW, dans le respect de la base légale applicable et du principe de
-            minimisation.
+            <strong>Mesure d&apos;audience et amélioration du Service</strong> (consentement) : mesure
+            d&apos;événements d&apos;utilisation limités via PostHog afin de comprendre les étapes du parcours
+            et d&apos;améliorer KREW. Selon l&apos;événement, les propriétés peuvent inclure un identifiant
+            pseudonyme de voyage, le rôle dans le groupe, le type et la taille du voyage, l&apos;étape du
+            parcours, des compteurs de réponses, l&apos;environnement technique et la version du build.
+            Les e-mails, noms, réponses libres et contenus de questionnaires sont exclus des propriétés
+            de mesure. Cette mesure est désactivée tant que le consentement « Mesure d&apos;audience »
+            n&apos;est pas accordé ; elle peut être refusée indépendamment du suivi des clics partenaires.
           </li>
           <li>
             <strong>Profilage et recommandations</strong> : KREW analyse les préférences renseignées par
@@ -124,17 +125,23 @@ function ConfidentialitePage() {
           les finalités décrites dans la présente politique, avec des mesures d&apos;accès adaptées.
         </p>
         <p>
-          Les participants d&apos;un même voyage peuvent voir certaines informations liées au groupe
-          (par exemple certaines réponses ou propositions), selon le fonctionnement du produit et les
-          règles d&apos;accès applicables au voyage.
+          Les réponses individuelles aux questionnaires sont cloisonnées : chaque participant ne peut
+          consulter que ses propres réponses. Le propriétaire du voyage et son coorganisateur peuvent
+          consulter l&apos;ensemble des réponses nécessaires à l&apos;organisation. La personne désignée comme
+          « Star » peut consulter son propre questionnaire Star ; les organisateurs conservent l&apos;accès
+          nécessaire à sa gestion. Les participants peuvent également voir les informations collectives
+          et les résultats agrégés présentés par le Service, sans accès aux réponses individuelles des autres.
         </p>
         <p>
-          KREW peut utiliser des prestataires techniques, notamment pour l&apos;hébergement, la base de
-          données, l&apos;authentification, les services applicatifs et la recherche d&apos;offres de voyage.
-          Lorsque des API tierces sont utilisées pour rechercher des vols, hébergements ou activités,
-          seuls les paramètres nécessaires à la recherche sont transmis lorsque cela est possible
-          (par exemple destination, dates et nombre de personnes). Les prestataires concernés traitent
-          les données selon leurs propres engagements et les instructions applicables.
+          Les prestataires techniques actuellement identifiés comprennent Vercel (hébergement et
+          déploiement), Supabase (base de données et authentification) et PostHog (mesure d&apos;audience,
+          uniquement après consentement). KREW utilise également des services tiers de recherche et des
+          partenaires de réservation ou d&apos;affiliation, notamment Kiwi.com, GetYourGuide, Booking.com,
+          Kayak et Omio. Lorsqu&apos;une recherche ou un clic vers un partenaire est effectué, les paramètres
+          nécessaires à cette action peuvent lui être transmis (par exemple destination, dates, nombre
+          de personnes ou URL de l&apos;offre). Les politiques de confidentialité de ces prestataires et
+          partenaires s&apos;appliquent également à leurs traitements propres. La liste exhaustive des API
+          de recherche effectivement activées et de leurs sous-traitants doit être tenue à jour par KREW.
         </p>
         <p>
           À ce jour, KREW ne vend pas les données personnelles des utilisateurs à des tiers. Toute
@@ -202,9 +209,7 @@ function ConfidentialitePage() {
         </p>
         <p>
           Pour exercer vos droits :{" "}
-          <a className="text-primary underline" href="mailto:privacy@krew.app">
-            privacy@krew.app
-          </a>
+          [Adresse e-mail dédiée aux demandes relatives aux données personnelles]
           . Vous pouvez également introduire une réclamation auprès de la{" "}
           <a
             className="text-primary underline"
@@ -225,10 +230,12 @@ function ConfidentialitePage() {
           l&apos;authentification, la sécurité, la gestion de session et les fonctionnalités essentielles.
         </p>
         <p>
-          KREW pourra à l&apos;avenir utiliser, après mise en place des mécanismes de consentement requis,
-          des traceurs destinés notamment à la mesure d&apos;audience, à la personnalisation, à la publicité
-          ciblée, au retargeting et aux fonctionnalités de réseaux sociaux. Ces finalités seront présentées
-          de manière distincte afin de permettre un choix libre et granulaire.
+          KREW propose actuellement deux choix facultatifs distincts : la mesure d&apos;audience via
+          PostHog et la mesure des clics vers les partenaires et liens d&apos;affiliation. La mesure
+          d&apos;audience n&apos;émet aucun événement avant le consentement correspondant ; elle est configurée
+          sans autocapture ni rejeu de session. Le suivi des clics partenaires reste également désactivé
+          sans consentement « Partenaires & affiliation ». Les catégories de personnalisation, publicité,
+          retargeting et réseaux sociaux ne sont pas activées par ce dispositif à ce jour.
         </p>
         <p>
           Les traceurs nécessitant un consentement ne seront pas déposés ou lus avant le consentement

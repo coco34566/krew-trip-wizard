@@ -43,11 +43,7 @@ function MentionsLegalesPage() {
             <strong>Directeur de la publication</strong> : [Nom Prénom]
           </li>
           <li>
-            <strong>Contact</strong> :{" "}
-            <a className="text-primary underline" href="mailto:contact@krew.app">
-              contact@krew.app
-            </a>{" "}
-            [à remplacer par votre email réel]
+            <strong>Contact</strong> : [Adresse e-mail de contact à compléter]
           </li>
         </ul>
       </LegalSection>

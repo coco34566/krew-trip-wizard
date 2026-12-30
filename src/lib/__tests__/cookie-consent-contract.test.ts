@@ -15,9 +15,11 @@ describe("cookie consent", () => {
     expect(consent).toContain("183 * 24 * 60 * 60 * 1000");
     expect(consent).toContain("Date.now() - consentDate > CONSENT_MAX_AGE_MS");
   });
-  it("tout accepter n’active que l’affiliation", () => {
+  it("tout accepter active la mesure d’audience et l’affiliation", () => {
     expect(consent).toContain("...emptyOptionalConsent()");
+    expect(consent).toContain("analytics: true");
     expect(consent).toContain("affiliate: true");
+    expect(consent).toContain("checked={consent.analytics}");
   });
   it("refuse le tracking partenaire sans consentement affiliate", () => {
     expect(tracker).toContain("if (!hasAffiliateConsent()) return;");

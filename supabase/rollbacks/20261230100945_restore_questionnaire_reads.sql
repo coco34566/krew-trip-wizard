@@ -1,4 +1,4 @@
--- Roll back 20260920154500_restrict_questionnaire_feedback_reads.sql
+-- Roll back 20261230100945_restrict_questionnaire_feedback_reads.sql
 -- Restore the previous member-wide questionnaire read behavior.
 
 ALTER TABLE public.trip_participant_preferences ENABLE ROW LEVEL SECURITY;
