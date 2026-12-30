@@ -49,19 +49,22 @@ export function TripHubJourneyView({
   else if (destDone && !transportDone) nextActionId = "transport";
   else if (destDone && !planDone && data.isOwner) nextActionId = "planning";
 
+  const isStepAvailable = (id: string): boolean =>
+    isTripHubStepAvailable(id, {
+      datesReady,
+      profileReady,
+      profileDone,
+      profileLegacyBypass: Boolean(hub.profile?.legacyBypass),
+      destinationDone: destDone,
+    });
+
   const getStepStatus = (
     id: string,
     isGroupDone: boolean,
   ): "done" | "next_action" | "available" | "upcoming" => {
     if (isGroupDone) return "done";
     if (id === nextActionId) return "next_action";
-    if (isTripHubStepAvailable(id, {
-      datesReady,
-      profileReady,
-      profileDone,
-      profileLegacyBypass: Boolean(hub.profile?.legacyBypass),
-      destinationDone: destDone,
-    })) return "available";
+    if (isStepAvailable(id)) return "available";
     return "upcoming";
   };
 
