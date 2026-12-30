@@ -59,6 +59,9 @@ jobs:
           fi
           echo "Global Knip exit code: $code; repository-wide pre-existing findings are reported above."
 
+      - name: Validate Vercel ignore-build policy
+        run: node --test scripts/vercel-ignore-build.test.mjs
+
       - name: Run unit tests
         run: npm run test:unit
 

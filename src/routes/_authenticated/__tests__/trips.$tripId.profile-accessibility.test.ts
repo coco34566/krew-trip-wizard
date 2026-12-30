@@ -1,79 +1,51 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, it } from "vitest";
+import { isTripHubStepAvailable } from "@/lib/krew/trip-hub-step-availability";
 
-describe("profile section navigation and gating end-to-end", () => {
-  function isStepAvailable(
-    id: string,
-    datesReady: boolean,
-    profileDone: boolean,
-    profileLegacyBypass: boolean,
-    destDone: boolean
-  ): boolean {
-    if (id === "availability" || id === "preferences" || id === "star") return true;
-    if (id === "dates") return true;
-    if (id === "profile") return datesReady;
-    if (id === "destination") return datesReady && (profileDone || profileLegacyBypass);
-    if (id === "accommodation" || id === "transport") return destDone;
-    if (id === "planning" || id === "tasks" || id === "packing") return destDone;
-    return false;
-  }
+const baseState = {
+  datesReady: false,
+  profileReady: false,
+  profileDone: false,
+  profileLegacyBypass: false,
+  destinationDone: false,
+};
 
-  function resolveConceptsToDisplay(
-    profileCalculated: any[] | undefined,
-    readinessCalculated: any[] | undefined
-  ): any[] {
-    if (profileCalculated?.length) return profileCalculated;
-    if (readinessCalculated?.length) return readinessCalculated;
-    return [];
-  }
-
-  test("Allowed Case: When dates are locked, Profile section is available and renders concepts", () => {
-    const datesReady = true;
-    const profileDone = false;
-    const profileLegacyBypass = false;
-    const destDone = false;
-
-    // 1. Check timeline availability
-    const profileAvailable = isStepAvailable("profile", datesReady, profileDone, profileLegacyBypass, destDone);
-    expect(profileAvailable).toBe(true);
-
-    // 2. Build URL
-    const tripId = "trip-allowed-123";
-    const href = profileAvailable ? `/trips/${tripId}/profile` : null;
-    expect(href).toBe(`/trips/trip-allowed-123/profile`);
-
-    // 3. Verify concepts rendering logic
-    const mockProfile = {
-      calculatedConcepts: [
-        { id: "city_lively", title: "Escapade urbaine & festive", score: 85, rationale: "Pour faire la fête" },
-        { id: "house_together", title: "Maison tous ensemble", score: 75, rationale: "Pour se retrouver" },
-      ],
-      selectedConcepts: [],
-      validated: false,
-    };
-    const mockReadiness = {
-      profile: { questionnairesReady: true, calculatedConcepts: [] },
-    };
-
-    const concepts = resolveConceptsToDisplay(
-      mockProfile.calculatedConcepts,
-      mockReadiness.profile.calculatedConcepts
-    );
-
-    expect(concepts.length).toBe(2);
-    expect(concepts[0].id).toBe("city_lively");
+describe("Trip Hub journey step availability", () => {
+  it.each(["availability", "preferences", "star", "dates"])("%s is always available", (step) => {
+    expect(isTripHubStepAvailable(step, baseState)).toBe(true);
   });
 
-  test("Locked Case: When dates are not set/locked, Profile step href is null (blocked)", () => {
-    const datesReady = false;
-    const profileDone = false;
-    const profileLegacyBypass = false;
-    const destDone = false;
+  it("keeps the profile step blocked until dates are ready", () => {
+    expect(isTripHubStepAvailable("profile", { ...baseState, profileReady: true })).toBe(false);
+  });
 
-    const profileAvailable = isStepAvailable("profile", datesReady, profileDone, profileLegacyBypass, destDone);
-    expect(profileAvailable).toBe(false);
+  it("keeps the profile step blocked until profile questionnaires are ready", () => {
+    expect(isTripHubStepAvailable("profile", { ...baseState, datesReady: true })).toBe(false);
+  });
 
-    const tripId = "trip-locked-456";
-    const href = profileAvailable ? `/trips/${tripId}/profile` : null;
-    expect(href).toBe(null);
+  it("makes the profile step available when dates and questionnaires are ready", () => {
+    expect(isTripHubStepAvailable("profile", { ...baseState, datesReady: true, profileReady: true })).toBe(true);
+  });
+
+  it("blocks destination until the profile is validated or the explicit legacy bypass applies", () => {
+    expect(isTripHubStepAvailable("destination", { ...baseState, datesReady: true })).toBe(false);
+    expect(isTripHubStepAvailable("destination", {
+      ...baseState, datesReady: true, profileLegacyBypass: true,
+    })).toBe(true);
+  });
+
+  it("allows destination after profile validation", () => {
+    expect(isTripHubStepAvailable("destination", { ...baseState, datesReady: true, profileDone: true })).toBe(true);
+  });
+
+  it.each(["accommodation", "transport", "planning", "tasks", "packing"])(
+    "%s remains blocked until a destination is selected",
+    (step) => {
+      expect(isTripHubStepAvailable(step, baseState)).toBe(false);
+      expect(isTripHubStepAvailable(step, { ...baseState, destinationDone: true })).toBe(true);
+    },
+  );
+
+  it("rejects unknown journey steps", () => {
+    expect(isTripHubStepAvailable("unknown", { ...baseState, destinationDone: true })).toBe(false);
   });
 });
