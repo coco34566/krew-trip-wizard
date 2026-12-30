@@ -123,7 +123,7 @@ export function CookieConsent() {
   if (!isOpen) return null;
 
   return (
-    <div role="region" aria-label="Choix de cookies" className="fixed bottom-4 left-4 right-4 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300 md:left-auto md:right-4 md:max-w-md">
+    <div role="region" aria-label="Choix de confidentialité" className="fixed bottom-4 left-4 right-4 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300 md:left-auto md:right-4 md:max-w-md">
       <div className="space-y-4 rounded-2xl border border-border/60 bg-card p-5 shadow-2xs">
         <header className="flex items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -132,8 +132,8 @@ export function CookieConsent() {
           <div>
             <h3 className="text-sm font-semibold">Tes choix de cookies</h3>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              KREW utilise des cookies nécessaires au fonctionnement du service et, avec ton accord,
-              mesure les clics vers ses partenaires et liens d’affiliation.
+              KREW utilise des traceurs nécessaires au fonctionnement du service. Avec ton accord, KREW peut
+              mesurer l’utilisation du service et les clics vers ses partenaires.
             </p>
           </div>
         </header>
@@ -144,6 +144,12 @@ export function CookieConsent() {
               title="Cookies nécessaires"
               description="Authentification, sécurité, fonctionnement du service et mémorisation de tes choix."
               alwaysOn
+            />
+            <CategoryRow
+              title="Mesure d’audience"
+              description="Événements d’utilisation limités via PostHog, sans saisie libre, sans e-mail ni rejeu de session."
+              checked={consent.analytics}
+              onChange={(value) => updateCategory("analytics", value)}
             />
             <CategoryRow
               title="Partenaires & affiliation"
@@ -174,6 +180,7 @@ export function CookieConsent() {
                   className="w-1/2 text-xs font-medium"
                   onClick={() => saveConsent({
                     ...emptyOptionalConsent(),
+                    analytics: true,
                     affiliate: true,
                   })}
                 >
